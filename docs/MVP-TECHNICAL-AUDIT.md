@@ -2,78 +2,68 @@
 
 ## Executive assessment
 
-The repository is a working Vite/React/TypeScript frontend foundation with a polished public landing-page preview and an initial PostgreSQL/Supabase schema. The current Vercel production deployment for commit `f8778383b8536da7dd9ee5b42b6669df821d854c` is READY. The repository is not yet a functional rental marketplace MVP: the public catalogue uses hard-coded sample vehicles, there is no connected Supabase project confirmed for this application, no server-side booking/payment functions, and no customer, owner or administrator workspaces.
+The repository is a deployable React/Vite/TypeScript frontend foundation, not yet a commercially functional rental system. The current Vercel production deployment is READY at commit `9b48bab0c00d7cc8a8dd7221992580ea5199acd1`. The public site has a mockup-led landing page, slideshow, sample catalogue and Supabase Auth UI. There is no verified live inventory, completed booking service, Paystack processing or operational workspace.
 
-## What is present
+## Confirmed business model
 
-- React 19, TypeScript, Vite and React Router dependencies; BrowserRouter is mounted.
-- Responsive Drivewise landing page, rotating sample vehicle hero, Cars/Vans toggle, sample catalogue, basic text/location filtering and date input validation.
-- Email/password sign-in and registration calls using Supabase Auth when the two Vite public environment variables are configured.
-- Initial relational schema for profiles, roles, companies, owners, categories, locations, vehicles, images, bookings, booking history, payments, refunds, payouts, maintenance, inspections, insurance, customer documents, agreements, reviews, notifications, support and audit logs.
-- RLS enabled across the initial public schema, and a second migration revoking direct browser writes to financial/booking records and restricting owner vehicle edits.
-- Vercel SPA rewrite, CI workflow for typecheck/build, environment example and architecture/security documentation.
+The company owns and operates the vehicles. The customer experience should feel like a premium vehicle marketplace, but the MVP is not a peer-to-peer marketplace. Independent vehicle owners, owner onboarding, commissions and owner payouts are out of scope. The operational model must instead support company settings, branches, internal staff, company fleet, customers, rentals, payments, maintenance, inspections, expenses and reporting.
 
-## Confirmed working versus unverified
+## Repository inventory
 
-### Confirmed by repository/deployment evidence
-- The production deployment is READY and Vercel reports success for the current production commit.
-- The app source and Supabase client compile in the deployed frontend.
-- The landing-page and modal UI exist in source.
+- `src/App.tsx` contains the public landing page, slideshow, client-side sample catalogue, date checks and email/password auth modal. It is a large single component and should be split into route-level pages, reusable components and typed data services.
+- `src/styles.css` contains the responsive light/ash and orange design based on the supplied landing-page mockup.
+- `src/lib/supabase.ts` creates a browser client only when `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` exist. It does not expose a service-role key.
+- `src/main.tsx` mounts React, BrowserRouter and global styles.
+- `supabase/migrations/202612080001_initial_schema.sql` defines profiles, roles, companies, individual vehicle owners, vehicles, bookings, payments, owner payouts, maintenance, inspections, insurance, documents, agreements, reviews, notifications, support and audit logs. RLS is enabled, but the model is owner/marketplace-oriented and does not match the confirmed company-owned fleet model.
+- `supabase/migrations/202612080002_server_write_boundaries.sql` restricts browser writes to bookings and financial records, but still contains owner-specific vehicle policies and payout restrictions.
+- `vercel.json` provides SPA routing. `.github/workflows/ci.yml` runs typecheck and build.
 
-### Not verified / not implemented
-- The Supabase migrations have not been applied to a project for this app; no live database connection or seeded inventory has been verified.
-- Authentication cannot be proven live until Supabase URL/key and Auth settings are configured. There is no password-reset or logout flow in the current UI.
-- Registration does not yet create a profile row through a database trigger.
-- There are no protected customer/owner/admin routes or dashboards.
-- Vehicle cards are static preview data; no vehicle details route, owner listing form, image upload or approval interface exists.
-- Search only filters the small in-memory sample list. It does not query live availability and does not use selected dates or drop-off location to determine bookability.
-- There is no booking creation endpoint, server-side price calculation, reservation expiry process or booking status workflow.
-- The overlap exclusion constraint only covers confirmed/active bookings; pending reservations require expiry/locking strategy before they can safely reserve inventory.
-- Paystack initialization, verification, signed webhook handling, idempotency and refunds are not implemented.
-- Storage buckets/policies, notifications, email/SMS, rental agreements, staff management, audit viewer and reports are not implemented.
-- No automated application tests are present; the CI workflow currently performs typecheck and build only.
+## What works
 
-## Critical architecture and security findings
+- The frontend builds and is deployed to Vercel.
+- The landing page, slideshow, responsive styling, sample catalogue and client-side filters exist.
+- The app contains Supabase email/password sign-in, registration, session restoration, password reset request and sign-out flows, conditional on real project configuration.
+- The schema baseline includes important relational entities and an overlap exclusion constraint for confirmed/active bookings.
+- Booking and payment records are not directly writable by browser clients.
 
-1. **Role model is incomplete.** The database enum has customer, owner, company_admin, staff and platform_admin. The requested super-administrator and ordinary administrator distinction is not modelled, and no protected server-side role provisioning workflow exists.
-2. **Administrative access policies are absent.** RLS policies are largely customer/owner scoped; there are no explicit platform-admin/staff policies or a tested admin API boundary. A service-role key must never be placed in the browser.
-3. **Booking writes are intentionally closed.** The hardening migration revokes direct client writes to bookings/payments, but no trusted Edge Function/API currently replaces them. Therefore a customer cannot complete a reservation.
-4. **Owner onboarding is incomplete.** A user can create their own owner record with pending verification, but there is no owner/company approval process, tenant model for staff membership, or company-scoped authorization.
-5. **Vehicle image security is unfinished.** Schema stores paths, but no Storage bucket, MIME/size validation, ownership policy or signed access is defined.
-6. **Data integrity needs further work.** Add server-side booking state transitions, price recomputation, expiry handling, audit writes and maintenance/insurance date checks. The browser must not supply trusted totals or payment state.
-7. **Operational hardening is incomplete.** No rate-limited server endpoints, webhook idempotency table, automated backup/restore test, monitoring or end-to-end tests are present.
+## Partial, broken or unverified
 
-## Recommended MVP architecture
+- The current four vehicles are hard-coded samples, not company inventory.
+- Search does not query PostgreSQL, validate real availability or calculate a trusted quote.
+- The UI's "Share a Car" / partner messaging reflects the old third-party owner model and must be replaced by a company-fleet customer proposition or internal staff entry point.
+- Auth cannot be verified end-to-end until a dedicated Supabase project is configured. Profile bootstrap, recovery-password update handling, role provisioning and protected routes are incomplete.
+- The current SQL includes `vehicle_owners`, `owner_id`, `owner_payouts` and owner-specific RLS. This conflicts with the confirmed company-owned model and must be refactored before applying migrations.
+- Branch management, staff memberships, branch-scoped permissions and super_admin/admin separation are not implemented.
+- There are no trusted booking quote/create/cancel endpoints, reservation expiry process or payment transitions.
+- Paystack initialization, server verification, signed webhook handling, idempotency and reconciliation are absent.
+- Storage buckets and policies, vehicle image upload, customer document handling, agreements, handover/return inspections and secure downloads are absent.
+- Maintenance exists only as a schema concept; operating expenses, staff workflows, overdue-rental monitoring, revenue/profit reports and audit interfaces are not delivered.
+- Automated unit, integration, RLS, concurrency and browser tests are absent.
 
-- **Web:** React + TypeScript + Vite, with route-level public/customer/owner/admin layouts and shared typed API/data services.
-- **Identity:** Supabase Auth; profile creation trigger; protected role assignments; server-verified role claims; explicit super_admin, admin, staff, owner and customer permissions.
-- **Data:** Supabase PostgreSQL with migrations, RLS and tenant-aware company membership. Public discovery exposes only approved/available listing fields.
-- **Trusted operations:** Supabase Edge Functions (or a server API) for owner approval, listing moderation, booking quote/create/cancel, reservation expiry, Paystack initialize/verify/webhook, refunds and audit events. Never expose service-role or Paystack secret keys to Vite.
-- **Files:** private document bucket; public/controlled vehicle image delivery; path ownership and content validation.
-- **Payments:** Paystack transaction initialization and server verification; signed webhook validation; unique provider reference and idempotency constraints; pesewas as integer amounts.
-- **Quality:** unit/integration tests for authorization, pricing, booking overlap, payment webhook replay, plus browser smoke tests for core journeys.
+## Architecture decisions
 
-## Prioritized implementation sequence
+- Preserve React, TypeScript, Vite, Supabase and Vercel already in the repository.
+- Use Supabase Edge Functions for the first trusted API layer (booking, Paystack and privileged operations). This avoids introducing a separately hosted Express service before it is justified. Reassess Node/Express if independent API workloads require it.
+- Keep service-role and Paystack secret keys exclusively in server-side secrets.
+- Use GHS/pesewas consistently; server-side functions calculate all quotes and totals.
+- Implement branch-scoped staff access and explicit admin/super_admin permissions.
+- Keep future marketplace extensibility as a boundary, not an MVP feature.
 
-1. Provision/confirm a dedicated Supabase project for this app; apply and validate migrations in a non-production environment.
-2. Correct and complete identity, role and tenant policies; add profile bootstrap and secure admin provisioning.
-3. Replace hard-coded catalogue with live approved inventory, vehicle details, listing submission, moderation and secure image upload.
-4. Implement customer and owner routes/dashboards using real database data.
-5. Implement server-side booking quote/create/cancel with transaction-safe availability, expiry and status history.
-6. Add Paystack Edge Functions and webhook verification/idempotency.
-7. Build admin workspace for approvals, users, vehicles, bookings, payments, staff and audit/reporting.
-8. Add test coverage, observability, production configuration and launch checklist.
+## Required implementation order
 
-## Files/modules requiring work
+1. Refactor the not-yet-applied SQL baseline to company-owned vehicles, branches, staff membership, internal fleet operations and business expenses; remove owner/payout assumptions from the MVP.
+2. Add profile bootstrap, secure role provisioning, role helpers and tested RLS.
+3. Replace sample inventory with database-backed public catalogue, detail pages, image storage and availability search.
+4. Build customer account/booking history and internal staff/admin workspaces.
+5. Implement trusted quote, reservation, cancellation, expiry and concurrency-safe booking operations.
+6. Integrate Paystack initialize/verify/webhook with idempotency and reconciliation.
+7. Add handover/return inspections, maintenance, insurance, expenses, overdue rental tracking, notifications and agreements.
+8. Add reporting, automated tests, observability, backup/restore and production runbooks.
 
-- `src/App.tsx`: split monolithic page into route-level pages and components; remove hard-coded inventory as production data.
-- `src/lib/*`: typed Supabase data access, auth/session context, role guards, validation and API clients.
-- `src/pages/*`, `src/components/*`, `src/layouts/*`: public vehicle details, customer, owner and admin experiences.
-- `supabase/migrations/*`: role/tenant/profile improvements, RLS corrections, storage policies, booking and webhook idempotency structures.
-- `supabase/functions/*`: booking, payment, moderation and admin operations.
-- `tests/*`: RLS, role boundaries, booking concurrency, pricing and Paystack webhook tests.
-- `docs/*`: operational runbooks, deployment configuration and verified feature status.
+## External dependencies and blockers
 
-## External dependency / blocker
+A dedicated Drivewise Supabase project has not been provisioned or authorized in this workflow. ALPHA AND OMEGA was previously identified as the intended organization, but creating a project requires explicit approval and the applicable cost check. The migrations have not been applied. Live Paystack processing requires merchant credentials stored only as server-side secrets.
 
-A dedicated Supabase project has not yet been created for this rental system. The connected organization previously discovered is **ALPHA AND OMEGA**, but project creation has not been authorized/confirmed in this conversation. Until that is provisioned and its public URL/publishable key are configured in Vercel, live database-backed authentication and inventory cannot be verified. Paystack secret credentials will also be required for live payments; they belong only in server-side function secrets.
+## Production truth
+
+Vercel reports the current deployment READY. That confirms frontend deployment only. It does not establish a live database, verified authentication, real vehicle availability, successful bookings or payment readiness.
