@@ -1,11 +1,27 @@
 # Database model
 
-The initial PostgreSQL migration defines the core marketplace entities: profiles and protected roles; vehicle owners and rental companies; categories, locations, vehicles, images and features; bookings and status history; payments, refunds and owner payouts; maintenance, inspections and insurance; customer documents and rental agreements; reviews, notifications, support tickets and audit logs.
+The database is designed for a Ghana-first rental company operating its own fleet.
 
-Vehicle prices and payment amounts use integer pesewas (GHS) to avoid floating-point money errors. Vehicle rental intervals are represented with timestamptz values. The exclusion constraint on vehicle_id and [starts_at, ends_at) prevents overlapping confirmed or active rentals even when requests race concurrently.
+## Core entities
 
-RLS is enabled for every public table. Public visitors can read approved/available catalogue records. Customer and owner records are scoped to their authenticated identity. Privileged writes such as payment verification, booking confirmation, approval, refunds, payouts and role assignment must be performed by trusted Edge Functions or an administrative backend, not by browser clients.
+- **Identity and access:** profiles, protected user roles and branch-scoped staff memberships.
+- **Company operations:** company settings and branches/pickup locations.
+- **Fleet:** configurable vehicle categories, vehicles, photographs, features, insurance, inspections and maintenance.
+- **Commercial operations:** customers, bookings, booking status history, payments, refunds, rental agreements, customer verification documents and reviews.
+- **Business operations:** expenses, notifications, support tickets and immutable audit history.
 
-## Important implementation boundary
+The MVP does not require independent vehicle owners, owner onboarding, marketplace commissions or owner payouts. The schema should retain a clean extension path for a future marketplace, but these workflows are intentionally excluded from the initial release.
 
-The migration is a foundational schema, not a complete booking service. The booking API must recalculate all prices from trusted vehicle rates, validate vehicle status and maintenance windows, create short-lived pending reservations, verify Paystack server-side, and transition to confirmed only after a verified transaction. Expired reservations need a scheduled cleanup task. Owner-side read policies for bookings and administrative policies will be added with the portal API layer and must preserve tenant boundaries.
+## Financial and booking integrity
+
+Vehicle rates and payment amounts use integer pesewas and an explicit currency code (GHS by default) to avoid floating-point errors. Rental intervals use timestamptz. A PostgreSQL exclusion constraint on vehicle_id and [starts_at, ends_at) prevents overlapping confirmed/active bookings even when requests race concurrently.
+
+The booking service must calculate quotes from trusted vehicle rates, validate vehicle status, branch/location, maintenance windows and rental policy, create expiring pending reservations, and confirm only after verified payment. Expired reservations need scheduled cleanup. The browser cannot write booking totals, payment state, refunds or audit events.
+
+## Access boundaries
+
+RLS is required for every exposed table. Public visitors should see only active catalogue categories/locations and approved, available vehicle display data. Customers should see their own profile, documents, bookings, payments and agreements. Staff access must be constrained by assigned branch and role. Admin and super_admin privileges must be provisioned through trusted server-side processes, never user-editable metadata.
+
+## Migration status
+
+The checked-in SQL is a design baseline and has not been applied to a dedicated Drivewise Supabase project. Validate every migration, policy and database function in a non-production project before enabling customer bookings.
