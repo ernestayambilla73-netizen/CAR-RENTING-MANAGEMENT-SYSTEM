@@ -8,7 +8,7 @@ Last reviewed: 8 December 2026. See [MVP technical audit](./MVP-TECHNICAL-AUDIT.
 - [x] Sample vehicle catalogue and client-side search/category/location filtering
 - [x] Basic pickup/return date validation
 - [x] Supabase browser client bootstrap using publishable key only
-- [x] Email/password sign-in and registration UI (requires configured Supabase project)
+- [x] Email/password sign-in and registration UI (requires configured Supabase project)\n- [x] Auth session restoration and sign-in state listener in the public app\n- [x] Password-reset email request flow (requires configured Supabase redirect settings)\n- [x] Sign-out action when a Supabase session is active
 - [x] Initial PostgreSQL schema and RLS policies
 - [x] Initial restrictions on browser writes to bookings and financial records
 - [x] Vercel SPA routing and GitHub typecheck/build workflow
@@ -17,7 +17,7 @@ Last reviewed: 8 December 2026. See [MVP technical audit](./MVP-TECHNICAL-AUDIT.
 
 ## Not yet delivered or verified
 - [ ] Dedicated Supabase project provisioned and migrations applied
-- [ ] Auth session lifecycle, password recovery, logout and profile bootstrap
+- [ ] Profile bootstrap trigger and verified end-to-end auth lifecycle tests
 - [ ] Complete role model, admin provisioning and tested role/tenant RLS
 - [ ] Live vehicle inventory, details, owner listing form, image storage and approval
 - [ ] Customer dashboard and booking history
