@@ -64,6 +64,9 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true
     },
-    "publish": null
+    "publish": null,
+    "extraMetadata": {
+      "main": "electron/main.cjs"
+    }
   }
 }
