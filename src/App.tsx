@@ -9,7 +9,7 @@ const vehicles:Vehicle[]=[
 {id:"1",name:"Mercedes-Benz GLE 450",category:"Luxury SUV",year:2023,seats:5,price:1800,location:"Accra",image:"https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=1500&q=90"},
 {id:"2",name:"Bentley Continental GT",category:"Luxury",year:2023,seats:4,price:3200,location:"Accra",image:"https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1500&q=90"},
 {id:"3",name:"Toyota Land Cruiser Prado",category:"SUV",year:2022,seats:7,price:1450,location:"Kumasi",image:"https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=1500&q=90"},
-{id:"4",name:"Toyota Hiace Commuter",category:"Van",year:2022,seats:14,price:1250,location:"Accra",image:"https://images.unsplash.com/photo-1566933293069-b55c7f326dd4?auto=format&fit=crop&w=1500&q=90"}
+{id:"4",name:"Toyota Hiace Commuter",category:"Van",year:2022,seats:14,price:1250,location:"Accra",image:"https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1500&q=90"}
 ];
 const money=(n:number)=>new Intl.NumberFormat("en-GH",{style:"currency",currency:"GHS",maximumFractionDigits:0}).format(n);
 export default function App(){
