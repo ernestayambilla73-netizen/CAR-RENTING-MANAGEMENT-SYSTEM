@@ -1,0 +1,39 @@
+name: Build Drivewise Windows App
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [desktop-executable]
+    paths:
+      - "src/**"
+      - "public/**"
+      - "index.html"
+      - "package.json"
+      - "package-lock.json"
+      - "vite.config.ts"
+      - "electron/**"
+      - ".github/workflows/build-windows-app.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  windows-build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Build and package Windows app
+        run: npm run desktop:dist
+      - name: Upload Windows installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: Drivewise-Windows-${{ github.sha }}
+          path: release/*.exe
+          if-no-files-found: error
+          retention-days: 30
